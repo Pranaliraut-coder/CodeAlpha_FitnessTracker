@@ -1,0 +1,504 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Fitness Tracker App</title><style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f4f8;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+header {
+    background: #16a085;
+    color: white;
+    padding: 30px;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 10px #ddd;
+}
+
+.card h3 {
+    color: #16a085;
+    margin-bottom: 12px;
+}
+
+.card p {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #ddd;
+}
+
+.section h2 {
+    margin-bottom: 20px;
+    color: #16a085;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    background: #16a085;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #13856f;
+}
+
+.activity {
+    background: #f0f4f8;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.delete-btn {
+    width: auto;
+    background: #e74c3c;
+    padding: 8px 12px;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
+
+.progress-item {
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    background: #ddd;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-fill {
+    background: #16a085;
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s ease;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+}
+
+@media(max-width: 500px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    .activity {
+        flex-wrap: wrap;
+    }
+
+}
+
+</style></head><body><div class="container"><header>
+    <h1>Fitness Tracker</h1>
+    <p>Track Your Daily Fitness Activities</p>
+</header><div class="cards"><div class="card">
+    <h3>Daily Steps</h3>
+    <p id="steps">0</p>
+</div>
+
+<div class="card">
+    <h3>Calories Burned</h3>
+    <p id="calories">0</p>
+</div>
+
+<div class="card">
+    <h3>Workout Minutes</h3>
+    <p id="workout">0</p>
+</div>
+
+</div><div class="section"><h2>Add Fitness Activity</h2>
+
+<form id="activityForm">
+
+    <select id="activityType" required>
+
+        <option value="steps">Daily Steps</option>
+
+        <option value="calories">Calories Burned</option>
+
+        <option value="workout">Workout Minutes</option>
+
+    </select>
+
+    <input
+        type="number"
+        id="amount"
+        placeholder="Enter amount"
+        min="1"
+        required
+    >
+
+    <input type="date" id="activityDate" required>
+
+    <button type="submit">Add Activity</button>
+
+</form>
+
+</div><div class="section"><h2>Daily Progress</h2>
+
+<div class="progress-item">
+
+    <p>Steps Goal: 10,000</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="stepsProgress"></div>
+    </div>
+
+</div>
+
+<div class="progress-item">
+
+    <p>Calories Goal: 500</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="caloriesProgress"></div>
+    </div>
+
+</div>
+
+<div class="progress-item">
+
+    <p>Workout Goal: 60 Minutes</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="workoutProgress"></div>
+    </div>
+
+</div>
+
+</div><div class="section"><h2>Weekly Progress</h2>
+
+<div id="weeklyProgress"></div>
+
+</div><div class="section"><h2>Activity History</h2>
+
+<div id="activityList"></div>
+
+</div><footer><p>Fitness Tracker App | Stay Fit, Stay Healthy</p>
+
+</footer></div><script>
+
+let activities = JSON.parse(
+    localStorage.getItem("fitnessActivities")
+) || [];
+
+const today = new Date().toLocaleDateString("en-CA");
+
+document.getElementById("activityDate").value = today;
+
+const form = document.getElementById("activityForm");
+
+form.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const type = document.getElementById("activityType").value;
+
+    const amount = Number(
+        document.getElementById("amount").value
+    );
+
+    const date = document.getElementById("activityDate").value;
+
+    if (!amount || amount <= 0 || !date) {
+
+        alert("Please enter valid activity details!");
+
+        return;
+
+    }
+
+    activities.push({
+
+        id: Date.now(),
+
+        type: type,
+
+        amount: amount,
+
+        date: date
+
+    });
+
+    saveData();
+
+    form.reset();
+
+    document.getElementById("activityDate").value = today;
+
+    updateDashboard();
+
+});
+
+function saveData() {
+
+    localStorage.setItem(
+        "fitnessActivities",
+        JSON.stringify(activities)
+    );
+
+}
+
+function getTotals(date) {
+
+    let totals = {
+
+        steps: 0,
+
+        calories: 0,
+
+        workout: 0
+
+    };
+
+    activities.forEach(activity => {
+
+        if (activity.date === date) {
+
+            totals[activity.type] += activity.amount;
+
+        }
+
+    });
+
+    return totals;
+
+}
+
+function updateDashboard() {
+
+    const totals = getTotals(today);
+
+    document.getElementById("steps").innerText =
+        totals.steps.toLocaleString();
+
+    document.getElementById("calories").innerText =
+        totals.calories;
+
+    document.getElementById("workout").innerText =
+        totals.workout;
+
+    updateProgress(
+        "stepsProgress",
+        totals.steps,
+        10000
+    );
+
+    updateProgress(
+        "caloriesProgress",
+        totals.calories,
+        500
+    );
+
+    updateProgress(
+        "workoutProgress",
+        totals.workout,
+        60
+    );
+
+    showHistory();
+
+    showWeeklyProgress();
+
+}
+
+function updateProgress(id, value, goal) {
+
+    let percentage = Math.min(
+        (value / goal) * 100,
+        100
+    );
+
+    document.getElementById(id).style.width =
+        percentage + "%";
+
+}
+
+function showHistory() {
+
+    const list = document.getElementById("activityList");
+
+    list.innerHTML = "";
+
+    if (activities.length === 0) {
+
+        list.innerHTML = "<p>No activities added yet.</p>";
+
+        return;
+
+    }
+
+    [...activities].reverse().forEach(activity => {
+
+        const div = document.createElement("div");
+
+        div.className = "activity";
+
+        const name = {
+
+            steps: "Steps",
+
+            calories: "Calories",
+
+            workout: "Workout"
+
+        };
+
+        const unit = {
+
+            steps: "steps",
+
+            calories: "kcal",
+
+            workout: "minutes"
+
+        };
+
+        const info = document.createElement("span");
+
+        info.textContent =
+            name[activity.type] + ": " +
+            activity.amount + " " +
+            unit[activity.type] + " (" +
+            activity.date + ")";
+
+        const btn = document.createElement("button");
+
+        btn.className = "delete-btn";
+
+        btn.textContent = "Delete";
+
+        btn.addEventListener("click", function() {
+
+            deleteActivity(activity.id);
+
+        });
+
+        div.appendChild(info);
+
+        div.appendChild(btn);
+
+        list.appendChild(div);
+
+    });
+
+}
+
+function deleteActivity(id) {
+
+    activities = activities.filter(
+        activity => activity.id !== id
+    );
+
+    saveData();
+
+    updateDashboard();
+
+}
+
+function showWeeklyProgress() {
+
+    const container =
+        document.getElementById("weeklyProgress");
+
+    container.innerHTML = "";
+
+    for (let i = 6; i >= 0; i--) {
+
+        const date = new Date();
+
+        date.setDate(date.getDate() - i);
+
+        const dateString =
+            date.toLocaleDateString("en-CA");
+
+        const totals = getTotals(dateString);
+
+        const div = document.createElement("div");
+
+        div.className = "activity";
+
+        div.textContent =
+            date.toLocaleDateString("en-IN") +
+            " | Steps: " + totals.steps +
+            " | Calories: " + totals.calories +
+            " | Workout: " + totals.workout + " min";
+
+        container.appendChild(div);
+
+    }
+
+}
+
+updateDashboard();
+
+</script></body>
+</html>
